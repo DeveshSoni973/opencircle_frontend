@@ -3,10 +3,12 @@
  * reconnects, optimistic message sending (with REST fallback), and live
  * syncing into TanStack Query and the Zustand store.
  */
-import type { QueryClient } from '@tanstack/react-query'
+import type { InfiniteData, QueryClient } from '@tanstack/react-query'
 import { api, WS_URL } from './api'
 import { useAppStore } from './store'
-import type { ChatMessage, ServerWsEvent } from './types'
+import type { ChatMessage, ChatMessagePage, ServerWsEvent } from './types'
+
+type MessagesData = InfiniteData<ChatMessagePage, string | undefined>
 
 class RealtimeSocketManager {
   private ws: WebSocket | null = null
@@ -132,7 +134,7 @@ class RealtimeSocketManager {
   }
 
   private upsertMessage(qc: QueryClient, groupId: string, incoming: ChatMessage) {
-    qc.setQueryData<ChatMessage[]>(['messages', groupId], (old = []) => {
+    this.updateMessages(qc, groupId, (old) => {
       // Remove any matching optimistic pending message from the same user send
       const filtered = old.filter((m) => {
         if (m.id === incoming.id) return false
@@ -147,6 +149,28 @@ class RealtimeSocketManager {
         return true
       })
       return [...filtered, incoming]
+    })
+    this.setLatestMessage(qc, groupId, incoming)
+  }
+
+  /** Update the newest page of a group's infinite message cache. */
+  private updateMessages(
+    qc: QueryClient,
+    groupId: string,
+    update: (items: ChatMessage[]) => ChatMessage[]
+  ) {
+    qc.setQueryData<MessagesData>(['messages', groupId], (old) => {
+      if (!old || old.pages.length === 0) return old
+      const [newest, ...older] = old.pages
+      return { ...old, pages: [{ ...newest, items: update(newest.items) }, ...older] }
+    })
+  }
+
+  /** Keep the sidebar's last-message preview cache in sync with live updates. */
+  private setLatestMessage(qc: QueryClient, groupId: string, message: ChatMessage) {
+    qc.setQueryData<ChatMessagePage>(['messages', groupId, 'latest'], (old) => {
+      if (!old) return old
+      return { ...old, items: [message] }
     })
   }
 
@@ -168,10 +192,8 @@ class RealtimeSocketManager {
         created_at: new Date().toISOString(),
         pending: true,
       }
-      qc.setQueryData<ChatMessage[]>(['messages', groupId], (old = []) => [
-        ...old,
-        optimistic,
-      ])
+      this.updateMessages(qc, groupId, (old) => [...old, optimistic])
+      this.setLatestMessage(qc, groupId, optimistic)
     }
     store.setGroupRunning(groupId, true)
 
@@ -186,17 +208,17 @@ class RealtimeSocketManager {
     try {
       const saved = await api.sendMessageRest(groupId, trimmed)
       if (qc) {
-        qc.setQueryData<ChatMessage[]>(['messages', groupId], (old = []) => {
+        this.updateMessages(qc, groupId, (old) => {
           const withoutTemp = old.filter((m) => m.id !== tempId && m.id !== saved.id)
           return [...withoutTemp, saved]
         })
+        this.setLatestMessage(qc, groupId, saved)
       }
     } catch (err) {
       store.setGroupRunning(groupId, false)
       if (qc) {
-        qc.setQueryData<ChatMessage[]>(['messages', groupId], (old = []) =>
-          old.filter((m) => m.id !== tempId)
-        )
+        this.updateMessages(qc, groupId, (old) => old.filter((m) => m.id !== tempId))
+        qc.invalidateQueries({ queryKey: ['messages', groupId, 'latest'] })
       }
       const message =
         err instanceof Error ? err.message : 'Failed to send message'

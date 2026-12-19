@@ -131,6 +131,13 @@ export interface ChatMessage {
   pending?: boolean
 }
 
+export interface ChatMessagePage {
+  /** Messages in chronological order (oldest first) */
+  items: ChatMessage[]
+  /** Cursor for the next older page, if any */
+  next_cursor: string | null
+}
+
 export type ServerWsEvent =
   | { type: 'user_message'; group_id: string; message: ChatMessage }
   | { type: 'agent_message'; group_id: string; message: ChatMessage }

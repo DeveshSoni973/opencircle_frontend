@@ -2,18 +2,29 @@
  * TanStack Query hooks for fetching and mutating providers, agents, groups
  * (including enriched details/last message for the sidebar), and chat messages.
  */
-import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+} from '@tanstack/react-query'
 import { api } from './api'
 import { useAppStore } from './store'
 import type {
   AgentCreate,
   AgentUpdate,
+  ChatMessage,
+  ChatMessagePage,
   GroupCreate,
   GroupRead,
   GroupUpdate,
   ProviderCreate,
   ProviderUpdate,
 } from './types'
+
+export const MESSAGE_PAGE_SIZE = 50
 
 export const queryKeys = {
   providers: ['providers'] as const,
@@ -22,6 +33,7 @@ export const queryKeys = {
   groups: ['groups'] as const,
   group: (id: string) => ['groups', 'detail', id] as const,
   messages: (id: string) => ['messages', id] as const,
+  lastMessage: (id: string) => ['messages', id, 'latest'] as const,
 }
 
 function getErrMessage(err: unknown, fallback: string) {
@@ -179,8 +191,9 @@ export function useGroupsWithDetails() {
 
   const messageQueries = useQueries({
     queries: list.map((g) => ({
-      queryKey: queryKeys.messages(g.id),
-      queryFn: () => api.listMessages(g.id),
+      // Only fetch the newest message per chat for the sidebar preview
+      queryKey: queryKeys.lastMessage(g.id),
+      queryFn: () => api.listMessages(g.id, { limit: 1 }),
       staleTime: 30_000,
     })),
   })
@@ -194,9 +207,8 @@ export function useGroupsWithDetails() {
   const lastMessageMap = new Map<string, { content: string; created_at: string; sender_type: 'user' | 'agent'; agent_id: string | null }>()
   messageQueries.forEach((q, idx) => {
     const id = list[idx]?.id
-    const msgs = q.data
-    if (id && msgs && msgs.length > 0) {
-      const last = msgs[msgs.length - 1]
+    const last = q.data?.items.at(-1)
+    if (id && last) {
       lastMessageMap.set(id, {
         content: last.content,
         created_at: last.created_at,
@@ -291,9 +303,20 @@ export function useRemoveGroupAgent() {
 // Messages
 // ========================================
 export function useMessages(groupId: string | undefined) {
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: queryKeys.messages(groupId || ''),
-    queryFn: () => api.listMessages(groupId!),
+    queryFn: ({ pageParam }) =>
+      api.listMessages(groupId!, { limit: MESSAGE_PAGE_SIZE, before: pageParam }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.next_cursor ?? undefined,
     enabled: Boolean(groupId),
   })
+}
+
+/** Flatten infinite-query pages (newest page first) into chronological messages. */
+export function flattenMessagePages(
+  data: InfiniteData<ChatMessagePage, string | undefined> | undefined
+): ChatMessage[] {
+  if (!data) return []
+  return [...data.pages].reverse().flatMap((page) => page.items)
 }

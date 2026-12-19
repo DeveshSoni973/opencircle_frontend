@@ -8,6 +8,7 @@ import type {
   AgentRead,
   AgentUpdate,
   ChatMessage,
+  ChatMessagePage,
   GroupCreate,
   GroupList,
   GroupRead,
@@ -131,7 +132,13 @@ export const api = {
     }),
 
   // Chat
-  listMessages: (groupId: string) => request<ChatMessage[]>(`/chat/${groupId}`),
+  listMessages: (groupId: string, opts?: { limit?: number; before?: string }) => {
+    const params = new URLSearchParams()
+    if (opts?.limit !== undefined) params.set('limit', String(opts.limit))
+    if (opts?.before) params.set('before', opts.before)
+    const qs = params.toString()
+    return request<ChatMessagePage>(`/chat/${groupId}${qs ? `?${qs}` : ''}`)
+  },
   sendMessageRest: (groupId: string, content: string) =>
     request<ChatMessage>(`/chat/${groupId}`, {
       method: 'POST',

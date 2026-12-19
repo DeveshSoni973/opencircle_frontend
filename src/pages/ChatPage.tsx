@@ -17,7 +17,13 @@ import { MessageBubble } from '@/components/chat/MessageBubble'
 import { TypingBubble } from '@/components/chat/TypingBubble'
 import { Composer } from '@/components/chat/Composer'
 import { ChatInfoDrawer } from '@/components/chat/ChatInfoDrawer'
-import { useAgents, useGroup, useMessages, useProviders } from '@/lib/queries'
+import {
+  flattenMessagePages,
+  useAgents,
+  useGroup,
+  useMessages,
+  useProviders,
+} from '@/lib/queries'
 import { useAppStore } from '@/lib/store'
 import { realtimeSocket } from '@/lib/ws'
 import { formatDateLabel, formatThinkingLabel, isSameDay, PROVIDER_META } from '@/lib/utils'
@@ -44,7 +50,14 @@ export default function ChatPage() {
   const stickToBottomRef = useRef(true)
 
   const { data: group, isLoading: groupLoading, isError: groupError } = useGroup(chatId)
-  const { data: messages = [], isLoading: messagesLoading } = useMessages(chatId)
+  const {
+    data: messagesData,
+    isLoading: messagesLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useMessages(chatId)
+  const messages = useMemo(() => flattenMessagePages(messagesData), [messagesData])
   const { data: allAgents = [] } = useAgents()
   const { data: providers = [] } = useProviders()
 
@@ -78,6 +91,18 @@ export default function ChatPage() {
   const scrollToBottom = () => {
     stickToBottomRef.current = true
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  const handleLoadOlder = async () => {
+    const el = scrollRef.current
+    const prevHeight = el?.scrollHeight ?? 0
+    const prevTop = el?.scrollTop ?? 0
+    await fetchNextPage()
+    // Keep the viewport anchored on the messages the user was already reading
+    requestAnimationFrame(() => {
+      if (!el) return
+      el.scrollTop = prevTop + (el.scrollHeight - prevHeight)
+    })
   }
 
   const members = useMemo(() => group?.agents ?? [], [group?.agents])
@@ -268,6 +293,19 @@ export default function ChatPage() {
               </div>
             ) : (
               <div className="flex flex-col pb-2">
+                {(hasNextPage || isFetchingNextPage) && (
+                  <div className="flex justify-center mb-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleLoadOlder()}
+                      disabled={isFetchingNextPage}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-bg-surface/90 border border-border-subtle text-[11px] font-medium text-text-secondary hover:text-accent hover:border-accent/40 disabled:opacity-60 transition-colors shadow-xs backdrop-blur-xs"
+                    >
+                      {isFetchingNextPage && <Loader2 className="h-3 w-3 animate-spin" />}
+                      {isFetchingNextPage ? 'Loading older messages…' : 'Load older messages'}
+                    </button>
+                  </div>
+                )}
                 {messages.map((msg, i) => {
                   const prev = messages[i - 1]
                   const next = messages[i + 1]
