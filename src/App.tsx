@@ -10,6 +10,7 @@ import SettingsPage from '@/pages/SettingsPage'
 import ChatPage from '@/pages/ChatPage'
 import EmptyState from '@/pages/EmptyState'
 import { Toasts } from '@/components/ui/Toasts'
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { applyTheme, useAppStore } from '@/lib/store'
 import { realtimeSocket } from '@/lib/ws'
 
@@ -61,8 +62,10 @@ function AppShell() {
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AppShell />
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <AppShell />
+      </QueryClientProvider>
+    </ErrorBoundary>
   )
 }

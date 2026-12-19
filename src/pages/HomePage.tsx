@@ -10,13 +10,19 @@ export default function HomePage() {
 
   return (
     <div className="flex h-screen overflow-hidden bg-bg-app">
+      <a href="#main-content" className="skip-link">
+        Skip to chat
+      </a>
       {/* On mobile: hide sidebar when viewing a chat; on md+: always show two-pane layout */}
       <div className={`${chatId ? 'hidden md:flex' : 'flex'} w-full md:w-auto h-full shrink-0`}>
         <Sidebar />
       </div>
 
       {/* On mobile: hide empty state when no chat selected; show active chat full screen */}
-      <main className={`${chatId ? 'flex' : 'hidden md:flex'} flex-1 min-w-0 h-full flex-col`}>
+      <main
+        id="main-content"
+        className={`${chatId ? 'flex' : 'hidden md:flex'} flex-1 min-w-0 h-full flex-col`}
+      >
         <Outlet />
       </main>
     </div>

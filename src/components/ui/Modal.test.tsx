@@ -52,4 +52,38 @@ describe('Modal', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Close modal' }))
     expect(onClose).toHaveBeenCalledTimes(1)
   })
+
+  it('moves focus into the dialog, traps Tab, and restores focus when closed', async () => {
+    const user = userEvent.setup()
+    const trigger = document.createElement('button')
+    trigger.textContent = 'Open'
+    document.body.appendChild(trigger)
+    trigger.focus()
+
+    const { rerender } = render(
+      <Modal open onClose={() => {}} title="Focus test">
+        <button type="button">first</button>
+        <button type="button">last</button>
+      </Modal>
+    )
+
+    const close = screen.getByRole('button', { name: 'Close modal' })
+    const last = screen.getByRole('button', { name: 'last' })
+    expect(close).toHaveFocus()
+
+    // Shift+Tab from the first focusable wraps to the last
+    await user.keyboard('{Shift>}{Tab}{/Shift}')
+    expect(last).toHaveFocus()
+    // Tab from the last wraps back to the first
+    await user.tab()
+    expect(close).toHaveFocus()
+
+    rerender(
+      <Modal open={false} onClose={() => {}} title="Focus test">
+        body
+      </Modal>
+    )
+    expect(trigger).toHaveFocus()
+    trigger.remove()
+  })
 })

@@ -207,6 +207,31 @@ body {
   background: rgba(249, 115, 22, 0.28);
 }
 
+/* Visible keyboard focus ring (mouse/touch clicks stay clean) */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Skip link for keyboard users */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  padding: 0.5rem 0.875rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transform: translateY(-200%);
+  transition: transform 0.15s ease;
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+
 /* Subtle warm dot-pattern chat wallpaper (WhatsApp-inspired) */
 .chat-wallpaper {
   background-color: var(--bg-chat);

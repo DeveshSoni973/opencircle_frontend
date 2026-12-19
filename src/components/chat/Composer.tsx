@@ -47,6 +47,7 @@ export function Composer({
           <textarea
             ref={textareaRef}
             rows={1}
+            aria-label="Message input"
             value={value}
             disabled={disabled}
             onChange={(e) => setValue(e.target.value)}

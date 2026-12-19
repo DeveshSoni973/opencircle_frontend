@@ -246,6 +246,9 @@ export default function ChatPage() {
         <div
           ref={scrollRef}
           onScroll={handleScroll}
+          role="log"
+          aria-label="Messages"
+          aria-live="polite"
           className="relative flex-1 min-h-0 overflow-y-auto chat-wallpaper px-3 sm:px-6 py-4"
         >
           <div className="max-w-4xl mx-auto flex flex-col min-h-full">
