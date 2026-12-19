@@ -6,39 +6,21 @@ import type { ProviderKey } from './types'
 
 export const PROVIDER_META: Record<
   ProviderKey,
-  { label: string; badge: string; placeholderUrl?: string; defaultModels: string[] }
+  { label: string; badge: string; placeholderUrl?: string }
 > = {
-  openai: {
-    label: 'OpenAI',
-    badge: 'OA',
-    defaultModels: ['gpt-4o', 'gpt-4o-mini', 'gpt-4.1', 'o3-mini'],
-  },
-  anthropic: {
-    label: 'Anthropic',
-    badge: 'AN',
-    defaultModels: ['claude-sonnet-4-20250514', 'claude-3-5-haiku-latest', 'claude-opus-4-20250514'],
-  },
-  google: {
-    label: 'Google Gemini',
-    badge: 'GG',
-    defaultModels: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash'],
-  },
-  groq: {
-    label: 'Groq',
-    badge: 'GQ',
-    defaultModels: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b'],
-  },
+  openai: { label: 'OpenAI', badge: 'OA' },
+  anthropic: { label: 'Anthropic', badge: 'AN' },
+  google: { label: 'Google Gemini', badge: 'GG' },
+  groq: { label: 'Groq', badge: 'GQ' },
   openrouter: {
     label: 'OpenRouter',
     badge: 'OR',
     placeholderUrl: 'https://openrouter.ai/api/v1',
-    defaultModels: ['anthropic/claude-sonnet-4', 'openai/gpt-4o', 'google/gemini-2.5-flash'],
   },
   nvidia: {
     label: 'NVIDIA NIM',
     badge: 'NV',
     placeholderUrl: 'https://integrate.api.nvidia.com/v1',
-    defaultModels: ['meta/llama-3.3-70b-instruct', 'deepseek-ai/deepseek-r1'],
   },
 }
 
@@ -127,4 +109,15 @@ export function stripMarkdownPreview(text: string): string {
     .replace(/[*_~#>]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+export function formatThinkingLabel(agents: { name: string }[]): string {
+  if (agents.length === 0) return 'Thinking…'
+  if (agents.length === 1) return `${agents[0].name} is thinking…`
+  if (agents.length === 2) return `${agents[0].name} and ${agents[1].name} are thinking…`
+  if (agents.length === 3) {
+    return `${agents[0].name}, ${agents[1].name}, and ${agents[2].name} are thinking…`
+  }
+  const rest = agents.length - 2
+  return `${agents[0].name}, ${agents[1].name}, and ${rest} others are thinking…`
 }

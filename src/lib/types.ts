@@ -38,6 +38,13 @@ export interface ProviderList {
   created_at: string
 }
 
+export interface ProviderModel {
+  id: string
+  provider_key: ProviderKey
+  model_id: string
+  label: string | null
+}
+
 export interface AgentCreate {
   name: string
   avatar?: string | null

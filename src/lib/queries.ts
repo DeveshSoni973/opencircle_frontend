@@ -17,6 +17,7 @@ import type {
 
 export const queryKeys = {
   providers: ['providers'] as const,
+  defaultModels: (providerKey?: string) => ['providers', 'models', providerKey || 'all'] as const,
   agents: ['agents'] as const,
   groups: ['groups'] as const,
   group: (id: string) => ['groups', 'detail', id] as const,
@@ -34,6 +35,14 @@ export function useProviders() {
   return useQuery({
     queryKey: queryKeys.providers,
     queryFn: api.listProviders,
+  })
+}
+
+export function useDefaultModels(providerKey?: string) {
+  return useQuery({
+    queryKey: queryKeys.defaultModels(providerKey),
+    queryFn: () => api.listDefaultModels(providerKey),
+    staleTime: 5 * 60 * 1000,
   })
 }
 

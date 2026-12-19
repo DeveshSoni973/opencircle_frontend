@@ -20,7 +20,7 @@ import { ChatInfoDrawer } from '@/components/chat/ChatInfoDrawer'
 import { useAgents, useGroup, useMessages, useProviders } from '@/lib/queries'
 import { useAppStore } from '@/lib/store'
 import { realtimeSocket } from '@/lib/ws'
-import { formatDateLabel, isSameDay, PROVIDER_META } from '@/lib/utils'
+import { formatDateLabel, formatThinkingLabel, isSameDay, PROVIDER_META } from '@/lib/utils'
 
 const STARTER_PROMPTS = [
   'What can you help me with today?',
@@ -96,9 +96,7 @@ export default function ChatPage() {
     : undefined
 
   const subtitle = isThinking
-    ? isGroup
-      ? 'Thinking…'
-      : `${primaryAgent?.name || 'Agent'} is thinking…`
+    ? formatThinkingLabel(members)
     : isGroup
       ? members.map((m) => m.name).join(', ')
       : agentDetail

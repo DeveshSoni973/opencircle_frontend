@@ -24,6 +24,7 @@ import {
   useCreateAgent,
   useCreateGroup,
   useCreateProvider,
+  useDefaultModels,
   useDeleteAgent,
   useDeleteProvider,
   useGroupsWithDetails,
@@ -41,6 +42,7 @@ export default function SettingsPage() {
   const [tab, setTab] = useState<SettingsTab>('providers')
 
   const { data: providers = [], isLoading: providersLoading } = useProviders()
+  const { data: defaultModels = [] } = useDefaultModels()
   const { data: agents = [], isLoading: agentsLoading } = useAgents()
   const { detailsMap } = useGroupsWithDetails()
 
@@ -75,7 +77,9 @@ export default function SettingsPage() {
   const providerMap = new Map(providers.map((p) => [p.id, p]))
   const selectedProvider = providerMap.get(agentProviderId)
   const modelSuggestions = selectedProvider
-    ? PROVIDER_META[selectedProvider.provider_key].defaultModels
+    ? defaultModels
+        .filter((m) => m.provider_key === selectedProvider.provider_key)
+        .map((m) => m.model_id)
     : []
 
   const openCreateProvider = () => {
@@ -100,13 +104,14 @@ export default function SettingsPage() {
 
   const openCreateAgent = () => {
     const defaultProv = providers[0]
+    const firstModel = defaultProv
+      ? defaultModels.find((m) => m.provider_key === defaultProv.provider_key)?.model_id || ''
+      : ''
     setEditingAgent(null)
     setAgentName('')
     setAgentAvatar('🤖')
     setAgentProviderId(defaultProv?.id || '')
-    setAgentModel(
-      defaultProv ? PROVIDER_META[defaultProv.provider_key].defaultModels[0] || '' : ''
-    )
+    setAgentModel(firstModel)
     setAgentTemp(0.7)
     setAgentMaxTokens(1024)
     setAgentMaxRounds(5)
@@ -605,7 +610,9 @@ export default function SettingsPage() {
                 setAgentProviderId(nextId)
                 const prov = providerMap.get(nextId)
                 if (prov && !editingAgent) {
-                  setAgentModel(PROVIDER_META[prov.provider_key].defaultModels[0] || '')
+                  setAgentModel(
+                    defaultModels.find((m) => m.provider_key === prov.provider_key)?.model_id || ''
+                  )
                 }
               }}
               className="w-full rounded-xl bg-bg-input border border-border-subtle px-3.5 py-2.5 text-sm text-text-primary focus:outline-none focus:border-accent"

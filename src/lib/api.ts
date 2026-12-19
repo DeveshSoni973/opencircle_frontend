@@ -14,6 +14,7 @@ import type {
   GroupUpdate,
   ProviderCreate,
   ProviderList,
+  ProviderModel,
   ProviderRead,
   ProviderUpdate,
 } from './types'
@@ -83,6 +84,10 @@ export const api = {
     }),
   deleteProvider: (id: string) =>
     request<void>(`/providers/${id}`, { method: 'DELETE' }),
+  listDefaultModels: (providerKey?: string) =>
+    request<ProviderModel[]>(
+      `/providers/models${providerKey ? `?provider_key=${encodeURIComponent(providerKey)}` : ''}`
+    ),
 
   // Agents
   listAgents: () => request<AgentList[]>('/agents'),

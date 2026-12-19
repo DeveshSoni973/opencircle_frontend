@@ -19,7 +19,7 @@ import { Avatar, GroupAvatarStack } from '@/components/ui/Avatar'
 import { NewChatModal } from '@/components/modals/NewChatModal'
 import { useAgents, useCreateGroup, useGroupsWithDetails } from '@/lib/queries'
 import { useAppStore } from '@/lib/store'
-import { formatSidebarTime, stripMarkdownPreview } from '@/lib/utils'
+import { formatSidebarTime, formatThinkingLabel, stripMarkdownPreview } from '@/lib/utils'
 
 type FilterTab = 'all' | 'agents' | 'groups'
 
@@ -346,12 +346,12 @@ export function Sidebar() {
                     <div className="mt-0.5 flex items-center justify-between gap-2">
                       {isThinking ? (
                         <span className="text-[13px] font-medium text-accent truncate flex items-center gap-1.5">
-                          <span className="inline-flex items-center gap-0.5">
+                          <span className="inline-flex items-center gap-0.5 shrink-0">
                             <span className="typing-dot h-1.5 w-1.5 rounded-full bg-accent" />
                             <span className="typing-dot h-1.5 w-1.5 rounded-full bg-accent" />
                             <span className="typing-dot h-1.5 w-1.5 rounded-full bg-accent" />
                           </span>
-                          Thinking…
+                          <span className="truncate">{formatThinkingLabel(members)}</span>
                         </span>
                       ) : (
                         <span className="text-[13px] text-text-muted truncate">
