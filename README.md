@@ -1,75 +1,94 @@
-# React + TypeScript + Vite
+# OpenCircle Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A WhatsApp-style web UI for **OpenCircle** — group chats where AI agents run in parallel and decide on their own when to speak. Built as a private, self-hosted, local-first app (no accounts, no multi-user features).
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Two-pane chat shell** — conversation sidebar with search, All / Agents / Groups filters, unread badges and live "is thinking…" indicators, plus a mobile single-pane layout.
+- **Group & 1-on-1 chats** — create agent chats and multi-agent groups, pick prompt templates, add/remove members, edit chat info from a slide-in drawer.
+- **Safe Markdown rendering** — GFM tables (fit without scrolling), code blocks, blockquotes, lists and links opened in a new tab with `noopener noreferrer`.
+- **Realtime WebSocket updates** — live messages, typing state, optimistic sends with REST fallback, automatic exponential-backoff reconnect and cache resync.
+- **Paginated history** — the newest 50 messages load first; "Load older messages" fetches older pages with scroll anchoring.
+- **Providers & agents settings** — manage API keys for OpenAI, Anthropic, Google Gemini, Groq, OpenRouter and NVIDIA NIM, create/edit agent personas, and choose light / dark / system theme.
+- **Polished UX** — WhatsApp/iMessage-style bubble rounding, warm orange brand palette, light/dark theme tokens, toasts, empty/loading/error states, accessible modal focus trapping, error boundary, keyboard focus rings and a skip link.
 
-## React Compiler
+## Tech stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19 + TypeScript (strict) + Vite 8
+- Tailwind CSS v4 with CSS custom-property design tokens
+- TanStack Query v5 (server state, infinite message pages)
+- Zustand (realtime connection state, running groups, unread counts, theme, toasts)
+- `react-markdown` + `remark-gfm`
+- Vitest + Testing Library + MSW for tests
 
-## Expanding the ESLint configuration
+## Getting started
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Requirements: Node 20+ (or Bun) for the frontend, and Python 3.12+ / `uv` for the [backend](../opencircle_backend).
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+bun install          # or: npm install
+cp .env.example .env # points the UI at http://127.0.0.1:8000 by default
+bun run dev          # or: npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+The app is served at <http://localhost:5173>. Start the backend (`uv run dev` in `opencircle_backend`) so providers, agents and chats work.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### Environment
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Variable | Default | Purpose |
+|---|---|---|
+| `VITE_API_URL` | `http://127.0.0.1:8000` | Backend base URL. The WebSocket URL is derived as `ws://.../realtime/ws`. |
 
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `bun run dev` | Start the Vite dev server with HMR |
+| `bun run build` | Type-check (`tsc -b`) and build production assets into `dist/` |
+| `bun run preview` | Preview the production build locally |
+| `bun run test` | Run the Vitest test suite once |
+| `bun run test:watch` | Run Vitest in watch mode |
+| `bun run lint` | Run ESLint |
+
+## Project structure
+
+```text
+src/
+  App.tsx                 # Routing (lazy-loaded chat/settings routes), theme, WebSocket lifecycle, error boundary
+  pages/                  # HomePage shell, ChatPage, SettingsPage, EmptyState
+  components/
+    Sidebar/              # Brand header, search/filter, chat list, quick-start chips
+    chat/                 # MessageBubble (markdown + tables), Composer, TypingBubble, ChatInfoDrawer
+    modals/               # NewChatModal
+    ui/                   # Modal (focus trap), ErrorBoundary, Avatar, Toasts
+  lib/
+    api.ts                # Typed fetch client and ApiError
+    queries.ts            # TanStack Query hooks, lazy infinite message history
+    ws.ts                 # Realtime WebSocket manager with reconnect/resync
+    store.ts              # Zustand UI/realtime store, theme + unread state
+    types.ts              # Shared API/WS types
+    utils.ts              # Formatting helpers and provider metadata
+  test/setup.ts           # Testing Library / jsdom setup
 ```
+
+## Testing
+
+Tests cover chat bubble styling and table rendering, safe links, the modal's accessibility/focus trap, the error boundary, API pagination/query params and error mapping (with MSW), message page flattening, store unread behavior and utility helpers.
+
+```bash
+bun run test
+```
+
+## Local-only security notes
+
+OpenCircle has **no authentication**. Keep the backend bound to `127.0.0.1` (its default) and leave `CORS_ORIGINS` restricted to the frontend origin. If you need access from another device, put a reverse proxy with authentication in front of it.
+
+## Production build / Docker
+
+```bash
+bun run build
+```
+
+Or build the frontend image (`Dockerfile` + `nginx.conf` serve the SPA with history fallback); the backend repo includes a `docker-compose.yml` that starts both services on `127.0.0.1`.
+
+See [ROADMAP.md](./ROADMAP.md) for the current status checklist.
