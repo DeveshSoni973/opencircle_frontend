@@ -2,17 +2,28 @@
  * Root application component: sets up React Query, routing, theme sync,
  * the global WebSocket connection, and toast notifications.
  */
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Loader2 } from 'lucide-react'
 import HomePage from '@/pages/HomePage'
-import SettingsPage from '@/pages/SettingsPage'
-import ChatPage from '@/pages/ChatPage'
 import EmptyState from '@/pages/EmptyState'
 import { Toasts } from '@/components/ui/Toasts'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { applyTheme, useAppStore } from '@/lib/store'
 import { realtimeSocket } from '@/lib/ws'
+
+// Route-level code splitting: settings and the chat view (markdown stack) load on demand
+const SettingsPage = lazy(() => import('@/pages/SettingsPage'))
+const ChatPage = lazy(() => import('@/pages/ChatPage'))
+
+function RouteFallback() {
+  return (
+    <div className="h-full flex items-center justify-center chat-wallpaper text-text-muted">
+      <Loader2 className="h-6 w-6 animate-spin text-accent" />
+    </div>
+  )
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -47,13 +58,15 @@ function AppShell() {
   return (
     <>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<HomePage />}>
-            <Route index element={<EmptyState />} />
-            <Route path="chat/:chatId" element={<ChatPage />} />
-          </Route>
-          <Route path="/settings" element={<SettingsPage />} />
-        </Routes>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage />}>
+              <Route index element={<EmptyState />} />
+              <Route path="chat/:chatId" element={<ChatPage />} />
+            </Route>
+            <Route path="/settings" element={<SettingsPage />} />
+          </Routes>
+        </Suspense>
       </BrowserRouter>
       <Toasts />
     </>
