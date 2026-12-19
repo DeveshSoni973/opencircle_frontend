@@ -1,102 +1,392 @@
+/**
+ * Design tokens, light/dark orange themes, Tailwind theme registration,
+ * chat wallpaper pattern, typing/bubble animations, and markdown styles.
+ */
 @import "tailwindcss";
 
 /* ========================================
-   1. Primitives (raw values, never themed)
+   1. Primitives (raw values)
 ======================================== */
 :root {
-  --neutral-50: oklch(0.98 0 0);
-  --neutral-100: oklch(0.95 0 0);
-  --neutral-200: oklch(0.88 0 0);
-  --neutral-400: oklch(0.65 0 0);
-  --neutral-500: oklch(0.52 0 0);
-  --neutral-600: oklch(0.40 0 0);
-  --neutral-700: oklch(0.28 0 0);
-  --neutral-800: oklch(0.22 0 0);
-  --neutral-900: oklch(0.16 0 0);
-  --neutral-950: oklch(0.12 0 0);
+  /* Warm neutral stone scale */
+  --stone-0: #ffffff;
+  --stone-50: #faf8f6;
+  --stone-100: #f3efe9;
+  --stone-150: #ebe5dc;
+  --stone-200: #e2dad0;
+  --stone-300: #cfc5b8;
+  --stone-400: #a09588;
+  --stone-500: #756b5f;
+  --stone-600: #554c43;
+  --stone-700: #38322c;
+  --stone-800: #26221e;
+  --stone-850: #1e1b18;
+  --stone-900: #181513;
+  --stone-950: #110f0d;
 
-  --green-100: oklch(0.93 0.04 150);
-  --green-500: oklch(0.65 0.16 155);
-  --green-600: oklch(0.55 0.15 155);
-  --green-700: oklch(0.48 0.14 155);
-  --green-900: oklch(0.28 0.05 155);
+  /* Brand orange scale */
+  --orange-50: #fff7ed;
+  --orange-100: #ffedd5;
+  --orange-200: #fed7aa;
+  --orange-300: #fdba74;
+  --orange-400: #fb923c;
+  --orange-500: #f97316;
+  --orange-600: #ea580c;
+  --orange-700: #c2410c;
+  --orange-800: #9a3412;
+  --orange-900: #7c2d12;
+  --orange-950: #431407;
 
-  --white: oklch(1 0 0);
+  /* Status */
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
 }
 
 /* ========================================
-   2. Semantic tokens: light (default)
+   2. Semantic tokens: Light (default)
 ======================================== */
-:root {
+:root,
+[data-theme="light"] {
   color-scheme: light;
 
-  --bg-app: var(--neutral-50);
-  --bg-sidebar: var(--neutral-100);
-  --bg-chat: var(--neutral-50);
-  --bg-secondary: var(--neutral-200);
+  --bg-app: var(--stone-50);
+  --bg-sidebar: var(--stone-0);
+  --bg-header: rgba(255, 255, 255, 0.88);
+  --bg-chat: #f5f0ea;
+  --bg-surface: var(--stone-0);
+  --bg-elevated: var(--stone-0);
+  --bg-hover: #f6f1eb;
+  --bg-active: #fff1e6;
+  --bg-input: #f2ece5;
+  --bg-secondary: var(--stone-150);
 
-  --message-outgoing: var(--green-100);
-  --message-incoming: var(--white);
+  --bubble-out: #ea580c;
+  --bubble-out-text: #ffffff;
+  --bubble-out-meta: rgba(255, 255, 255, 0.78);
+  --bubble-in: #ffffff;
+  --bubble-in-text: #1c1917;
+  --bubble-in-meta: #8a7f73;
 
-  --text-primary: var(--neutral-950);
-  --text-secondary: var(--neutral-600);
-  --text-muted: var(--neutral-500);
+  --text-primary: #1c1917;
+  --text-secondary: #5c5247;
+  --text-muted: #8a7f73;
 
-  --border: var(--neutral-200);
+  --border: #e7dfd5;
+  --border-subtle: #efe8df;
 
-  --accent: var(--green-600);
-  --accent-hover: var(--green-700);
-  --accent-foreground: var(--white);
+  --accent: #ea580c;
+  --accent-hover: #c2410c;
+  --accent-soft: #fff1e6;
+  --accent-soft-text: #c2410c;
+  --accent-foreground: #ffffff;
+
+  --wallpaper-dot: rgba(194, 65, 12, 0.06);
+  --shadow-bubble: 0 1px 2px rgba(28, 25, 23, 0.06);
+  --shadow-popover: 0 12px 32px rgba(28, 25, 23, 0.14), 0 2px 6px rgba(28, 25, 23, 0.06);
+
+  /* 8 readable agent name colors (light mode) */
+  --agent-c0: #c2410c;
+  --agent-c1: #0369a1;
+  --agent-c2: #7e22ce;
+  --agent-c3: #047857;
+  --agent-c4: #be185d;
+  --agent-c5: #b45309;
+  --agent-c6: #4338ca;
+  --agent-c7: #0f766e;
 }
 
 /* ========================================
-   3. Semantic tokens: dark
+   3. Semantic tokens: Dark
 ======================================== */
-.dark {
+.dark,
+[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg-app: var(--neutral-950);
-  --bg-sidebar: var(--neutral-900);
-  --bg-chat: var(--neutral-950);
-  --bg-secondary: var(--neutral-800);
+  --bg-app: var(--stone-950);
+  --bg-sidebar: var(--stone-900);
+  --bg-header: rgba(24, 21, 19, 0.88);
+  --bg-chat: #13110f;
+  --bg-surface: var(--stone-850);
+  --bg-elevated: var(--stone-800);
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-active: rgba(249, 115, 22, 0.16);
+  --bg-input: #231f1b;
+  --bg-secondary: var(--stone-800);
 
-  --message-outgoing: var(--green-900);
-  --message-incoming: var(--neutral-800);
+  --bubble-out: #d95512;
+  --bubble-out-text: #ffffff;
+  --bubble-out-meta: rgba(255, 255, 255, 0.72);
+  --bubble-in: #24201c;
+  --bubble-in-text: #f5f0ea;
+  --bubble-in-meta: #9c9186;
 
-  --text-primary: var(--neutral-50);
-  --text-secondary: var(--neutral-200);
-  --text-muted: var(--neutral-400);
+  --text-primary: #f5f0ea;
+  --text-secondary: #c4bab0;
+  --text-muted: #8f8479;
 
-  --border: var(--neutral-800);
+  --border: #2e2924;
+  --border-subtle: #25211d;
 
-  --accent: var(--green-500);
-  --accent-hover: var(--green-600);
-  --accent-foreground: var(--neutral-950);
+  --accent: #f97316;
+  --accent-hover: #fb923c;
+  --accent-soft: rgba(249, 115, 22, 0.16);
+  --accent-soft-text: #fdba74;
+  --accent-foreground: #ffffff;
+
+  --wallpaper-dot: rgba(251, 146, 60, 0.055);
+  --shadow-bubble: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.3);
+
+  /* 8 readable agent name colors (dark mode) */
+  --agent-c0: #fb923c;
+  --agent-c1: #38bdf8;
+  --agent-c2: #c084fc;
+  --agent-c3: #34d399;
+  --agent-c4: #f472b6;
+  --agent-c5: #fbbf24;
+  --agent-c6: #818cf8;
+  --agent-c7: #2dd4bf;
 }
 
 /* ========================================
-   4. Register as Tailwind utilities
+   4. Register Tailwind utilities
 ======================================== */
 @theme inline {
   --color-bg-app: var(--bg-app);
   --color-bg-sidebar: var(--bg-sidebar);
+  --color-bg-header: var(--bg-header);
   --color-bg-chat: var(--bg-chat);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-hover: var(--bg-hover);
+  --color-bg-active: var(--bg-active);
+  --color-bg-input: var(--bg-input);
   --color-bg-secondary: var(--bg-secondary);
-  --color-message-outgoing: var(--message-outgoing);
-  --color-message-incoming: var(--message-incoming);
+
+  --color-bubble-out: var(--bubble-out);
+  --color-bubble-out-text: var(--bubble-out-text);
+  --color-bubble-out-meta: var(--bubble-out-meta);
+  --color-bubble-in: var(--bubble-in);
+  --color-bubble-in-text: var(--bubble-in-text);
+  --color-bubble-in-meta: var(--bubble-in-meta);
+
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
+
   --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-text: var(--accent-soft-text);
   --color-accent-foreground: var(--accent-foreground);
 }
 
 /* ========================================
-   5. Base
+   5. Base styles
 ======================================== */
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
 body {
   background: var(--bg-app);
   color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(249, 115, 22, 0.28);
+}
+
+/* Subtle warm dot-pattern chat wallpaper (WhatsApp-inspired) */
+.chat-wallpaper {
+  background-color: var(--bg-chat);
+  background-image: radial-gradient(var(--wallpaper-dot) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+}
+
+/* Thin, unobtrusive scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-muted) 35%, transparent);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text-muted) 55%, transparent);
+}
+
+/* ========================================
+   6. Animations (iMessage typing + bubble pop)
+======================================== */
+@keyframes typing-bounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.typing-dot {
+  animation: typing-bounce 1.25s infinite ease-in-out;
+}
+.typing-dot:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.typing-dot:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-bubble-in {
+  animation: bubble-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.15s ease-out both;
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-dot,
+  .animate-bubble-in,
+  .animate-fade-in,
+  .animate-slide-in-right {
+    animation: none !important;
+  }
+}
+
+/* ========================================
+   7. Markdown inside chat bubbles
+======================================== */
+.chat-md {
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  word-break: break-word;
+}
+.chat-md > *:first-child {
+  margin-top: 0;
+}
+.chat-md > *:last-child {
+  margin-bottom: 0;
+}
+.chat-md p {
+  margin: 0.35em 0;
+}
+.chat-md ul,
+.chat-md ol {
+  margin: 0.35em 0;
+  padding-left: 1.35em;
+}
+.chat-md ul {
+  list-style-type: disc;
+}
+.chat-md ol {
+  list-style-type: decimal;
+}
+.chat-md li {
+  margin: 0.15em 0;
+}
+.chat-md code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85em;
+  padding: 0.12em 0.35em;
+  border-radius: 5px;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.chat-md pre {
+  margin: 0.45em 0;
+  padding: 0.65em 0.8em;
+  border-radius: 10px;
+  overflow-x: auto;
+  background: color-mix(in srgb, var(--stone-950) 88%, transparent);
+  color: #f5f0ea;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.chat-md pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+}
+.chat-md a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.chat-md blockquote {
+  margin: 0.4em 0;
+  padding-left: 0.7em;
+  border-left: 3px solid color-mix(in srgb, currentColor 35%, transparent);
+  opacity: 0.88;
+}
+.chat-md h1,
+.chat-md h2,
+.chat-md h3 {
+  font-weight: 600;
+  margin: 0.5em 0 0.25em;
+  line-height: 1.3;
+}
+.chat-md h1 { font-size: 1.15em; }
+.chat-md h2 { font-size: 1.08em; }
+.chat-md h3 { font-size: 1.02em; }
+.chat-md table {
+  border-collapse: collapse;
+  margin: 0.45em 0;
+  font-size: 0.85em;
+  display: block;
+  overflow-x: auto;
+}
+.chat-md th,
+.chat-md td {
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  padding: 0.25em 0.55em;
+}
+.chat-md th {
+  font-weight: 600;
 }

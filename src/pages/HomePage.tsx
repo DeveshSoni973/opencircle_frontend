@@ -1,14 +1,24 @@
-import { Outlet } from "react-router-dom";
-import Sidebar from "../components/Sidebar/Sidebar";
+/**
+ * Main chat shell layout: shows the sidebar + active chat side by side on
+ * desktop, and switches cleanly between the two panes on mobile.
+ */
+import { Outlet, useParams } from 'react-router-dom'
+import { Sidebar } from '@/components/Sidebar/Sidebar'
 
-export default function Homepage() {
+export default function HomePage() {
+  const { chatId } = useParams()
+
   return (
-    <div className="flex h-screen overflow-hidden"> {/* children are horizontal, full height, cannot overflow */}
-    <Sidebar/>
+    <div className="flex h-screen overflow-hidden bg-bg-app">
+      {/* On mobile: hide sidebar when viewing a chat; on md+: always show two-pane layout */}
+      <div className={`${chatId ? 'hidden md:flex' : 'flex'} w-full md:w-auto h-full shrink-0`}>
+        <Sidebar />
+      </div>
 
-      <main className="flex-1 min-w-0"> {/* flex-1: main fills all the width the sidebar doesn't use,  min-w-0: lets main shrink to the space left by the sidebar, so wide children can't make it overflow */}
+      {/* On mobile: hide empty state when no chat selected; show active chat full screen */}
+      <main className={`${chatId ? 'flex' : 'hidden md:flex'} flex-1 min-w-0 h-full flex-col`}>
         <Outlet />
       </main>
     </div>
-  );
+  )
 }
