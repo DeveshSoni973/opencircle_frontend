@@ -26,7 +26,7 @@ export const PROVIDER_META: Record<
   groq: {
     label: 'Groq',
     badge: 'GQ',
-    defaultModels: ['llama-3.3-70b-versatile', 'mixtral-8x7b-32768', 'gemma2-9b-it'],
+    defaultModels: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b'],
   },
   openrouter: {
     label: 'OpenRouter',

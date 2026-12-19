@@ -29,7 +29,7 @@ export function Sidebar() {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState<FilterTab>('all')
   const [modalOpen, setModalOpen] = useState(false)
-  const [modalTab, setModalTab] = useState<'direct' | 'group'>('direct')
+  const [modalStep, setModalStep] = useState<'menu' | 'group'>('menu')
 
   const { groups, detailsMap, lastMessageMap, isLoading, isError, refetch } =
     useGroupsWithDetails()
@@ -143,7 +143,7 @@ export function Sidebar() {
           <button
             type="button"
             onClick={() => {
-              setModalTab('direct')
+              setModalStep('menu')
               setModalOpen(true)
             }}
             title="New chat or group"
@@ -260,7 +260,7 @@ export function Sidebar() {
               <button
                 type="button"
                 onClick={() => {
-                  setModalTab(filter === 'groups' ? 'group' : 'direct')
+                  setModalStep(filter === 'groups' ? 'group' : 'menu')
                   setModalOpen(true)
                 }}
                 className="mt-3 px-3.5 py-1.5 rounded-full bg-accent hover:bg-accent-hover text-accent-foreground text-xs font-medium transition-colors"
@@ -397,10 +397,11 @@ export function Sidebar() {
       </div>
 
       <NewChatModal
+        key={modalStep}
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         detailsMap={detailsMap}
-        initialTab={modalTab}
+        initialStep={modalStep}
       />
     </aside>
   )

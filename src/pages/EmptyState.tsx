@@ -14,7 +14,7 @@ export default function EmptyState() {
   const { data: agents = [] } = useAgents()
   const { detailsMap } = useGroupsWithDetails()
   const [modalOpen, setModalOpen] = useState(false)
-  const [modalTab, setModalTab] = useState<'direct' | 'group'>('direct')
+  const [modalStep, setModalStep] = useState<'menu' | 'group'>('menu')
 
   const needsSetup = providers.length === 0 || agents.length === 0
 
@@ -49,7 +49,7 @@ export default function EmptyState() {
               <button
                 type="button"
                 onClick={() => {
-                  setModalTab('direct')
+                  setModalStep('menu')
                   setModalOpen(true)
                 }}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-accent hover:bg-accent-hover text-accent-foreground text-sm font-semibold shadow-sm transition-colors"
@@ -60,7 +60,7 @@ export default function EmptyState() {
               <button
                 type="button"
                 onClick={() => {
-                  setModalTab('group')
+                  setModalStep('group')
                   setModalOpen(true)
                 }}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-bg-surface hover:bg-bg-hover border border-border text-text-primary text-sm font-medium transition-colors"
@@ -78,10 +78,11 @@ export default function EmptyState() {
       </div>
 
       <NewChatModal
+        key={modalStep}
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         detailsMap={detailsMap}
-        initialTab={modalTab}
+        initialStep={modalStep}
       />
     </div>
   )
