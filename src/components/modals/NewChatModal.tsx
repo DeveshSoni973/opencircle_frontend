@@ -130,6 +130,7 @@ export function NewChatModal({
             <Search className="h-4 w-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
+              aria-label="Search agents"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search agents…"
@@ -250,6 +251,7 @@ export function NewChatModal({
             </label>
             <input
               type="text"
+              aria-label="Group name"
               required
               autoFocus
               maxLength={100}
@@ -269,6 +271,7 @@ export function NewChatModal({
                 <button
                   key={t.id}
                   type="button"
+                  aria-pressed={template === t.id}
                   onClick={() => setTemplate(t.id)}
                   className={`px-3 py-2 rounded-xl border text-left transition-all ${
                     template === t.id
@@ -321,6 +324,7 @@ export function NewChatModal({
                   <button
                     key={agent.id}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => toggleAgent(agent.id)}
                     className={`flex items-center gap-3 px-2.5 py-2 rounded-xl border text-left transition-all ${
                       selected

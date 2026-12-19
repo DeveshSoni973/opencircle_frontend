@@ -2,7 +2,7 @@
  * Slide-in right drawer for inspecting and editing a chat's name, description,
  * prompt template, agent membership (add/remove), or deleting the conversation.
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Trash2, UserMinus, UserPlus, X } from 'lucide-react'
 import { Avatar, GroupAvatarStack } from '@/components/ui/Avatar'
@@ -36,6 +36,15 @@ export function ChatInfoDrawer({ open, onClose, group }: ChatInfoDrawerProps) {
   const [description, setDescription] = useState(group.description || '')
   const [template, setTemplate] = useState(group.system_prompt || 'default')
   const [confirmDelete, setConfirmDelete] = useState(false)
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
 
   if (!open) return null
 
@@ -77,7 +86,10 @@ export function ChatInfoDrawer({ open, onClose, group }: ChatInfoDrawerProps) {
         onClick={onClose}
       />
 
-      <aside className="relative w-80 max-w-[90vw] h-full shrink-0 flex flex-col bg-bg-sidebar border-l border-border animate-slide-in-right">
+      <aside
+        aria-label={isGroup ? 'Group info' : 'Chat info'}
+        className="relative w-80 max-w-[90vw] h-full shrink-0 flex flex-col bg-bg-sidebar border-l border-border animate-slide-in-right"
+      >
         <div className="h-[60px] px-4 flex items-center justify-between border-b border-border-subtle shrink-0">
           <h3 className="text-sm font-semibold text-text-primary">
             {isGroup ? 'Group Info' : 'Chat Info'}
