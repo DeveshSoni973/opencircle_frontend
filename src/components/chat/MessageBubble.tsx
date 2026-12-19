@@ -67,7 +67,7 @@ export const MessageBubble = memo(function MessageBubble({
       )}
 
       <div
-        className={`relative max-w-[82%] sm:max-w-[72%] lg:max-w-[66%] px-3.5 py-2 ${radiusClass} ${
+        className={`relative max-w-[82%] sm:max-w-[72%] lg:max-w-[66%] has-[table]:max-w-[94%] sm:has-[table]:max-w-[88%] lg:has-[table]:max-w-[82%] px-3.5 py-2 ${radiusClass} ${
           isOutgoing
             ? 'bg-bubble-out text-bubble-out-text'
             : 'bg-bubble-in text-bubble-in-text border border-border-subtle/70'
@@ -95,6 +95,14 @@ export const MessageBubble = memo(function MessageBubble({
                 a: ({ ...props }) => (
                   <a {...props} target="_blank" rel="noopener noreferrer" />
                 ),
+                table: ({ node, ...props }) => {
+                  void node
+                  return (
+                    <div className="chat-table-wrap">
+                      <table {...props} />
+                    </div>
+                  )
+                },
               }}
             >
               {message.content}

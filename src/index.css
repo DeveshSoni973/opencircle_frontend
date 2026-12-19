@@ -375,18 +375,34 @@ body {
 .chat-md h1 { font-size: 1.15em; }
 .chat-md h2 { font-size: 1.08em; }
 .chat-md h3 { font-size: 1.02em; }
+.chat-md .chat-table-wrap {
+  margin: 0.5em 0;
+  max-width: 100%;
+}
 .chat-md table {
   border-collapse: collapse;
-  margin: 0.45em 0;
-  font-size: 0.85em;
-  display: block;
-  overflow-x: auto;
+  display: table;
+  width: 100%;
+  margin: 0;
+  font-size: 0.82em;
+  line-height: 1.4;
 }
 .chat-md th,
 .chat-md td {
-  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-  padding: 0.25em 0.55em;
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  padding: 0.4em 0.55em;
+  text-align: left;
+  vertical-align: top;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
 }
 .chat-md th {
   font-weight: 600;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+}
+.chat-md tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, currentColor 3%, transparent);
 }
