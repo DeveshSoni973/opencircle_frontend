@@ -16,6 +16,7 @@ import {
   WifiOff,
 } from 'lucide-react'
 import { Avatar, GroupAvatarStack } from '@/components/ui/Avatar'
+import { Logo } from '@/components/ui/Logo'
 import { NewChatModal } from '@/components/modals/NewChatModal'
 import { useAgents, useCreateGroup, useGroupsWithDetails } from '@/lib/queries'
 import { useAppStore } from '@/lib/store'
@@ -108,9 +109,7 @@ export function Sidebar() {
           onClick={() => navigate('/')}
           className="flex items-center gap-2.5 text-left group"
         >
-          <div className="h-8 w-8 rounded-full bg-accent text-accent-foreground flex items-center justify-center font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
-            OC
-          </div>
+          <Logo className="h-8 w-8 rounded-full shadow-sm group-hover:scale-105 transition-transform" />
           <div>
             <div className="flex items-center gap-1.5">
               <span className="text-[16px] font-bold tracking-tight text-text-primary">

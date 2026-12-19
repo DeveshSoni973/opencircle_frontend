@@ -64,7 +64,7 @@ export function Composer({
                   ? 'Send a follow-up message…'
                   : placeholder
             }
-            className="w-full resize-none bg-transparent text-[15px] leading-[1.4] text-text-primary placeholder:text-text-muted focus:outline-none max-h-[150px] disabled:cursor-not-allowed"
+            className="w-full resize-none bg-transparent text-[15px] leading-[1.4] text-text-primary placeholder:text-text-muted focus:outline-none focus-visible:outline-none max-h-[150px] disabled:cursor-not-allowed"
           />
         </div>
 

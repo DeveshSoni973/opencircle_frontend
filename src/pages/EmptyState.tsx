@@ -4,8 +4,9 @@
  */
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MessageSquarePlus, Settings, Sparkles, Users } from 'lucide-react'
+import { MessageSquarePlus, Settings, Users } from 'lucide-react'
 import { NewChatModal } from '@/components/modals/NewChatModal'
+import { Logo } from '@/components/ui/Logo'
 import { useAgents, useGroupsWithDetails, useProviders } from '@/lib/queries'
 
 export default function EmptyState() {
@@ -21,9 +22,7 @@ export default function EmptyState() {
   return (
     <div className="h-full flex flex-col items-center justify-center p-6 text-center chat-wallpaper">
       <div className="max-w-md w-full flex flex-col items-center">
-        <div className="h-16 w-16 rounded-[22px] bg-accent text-accent-foreground flex items-center justify-center shadow-md mb-5">
-          <Sparkles className="h-8 w-8" />
-        </div>
+        <Logo className="h-16 w-16 rounded-full shadow-md mb-5" />
 
         <h1 className="text-2xl font-bold tracking-tight text-text-primary">
           Welcome to OpenCircle
